@@ -1,28 +1,45 @@
-import { Socket } from "dgram";
 import express from "express";
 import http from "http";
 import { Server } from "socket.io";
 
-const app = express()
-const server = http.createServer(app) // http server
-const io = new Server(server) // webSocket server
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
 
-io.on('connection', (socket)=> {
-    console.log("User Connected:", socket.id); // this run when new usr connects to Socket.io
+const users = {}; // username -> socket.id
 
+io.on("connection", (socket) => {
+  console.log("User Connected:", socket.id);
 
-    socket.on("send_message", (data)=> {
-        console.log("message:", data);
+  // register user
+  socket.on("register", (username) => {
+    users[username] = socket.id;
+    console.log("Users:", users);
+  });
 
-        // send to all users
-        io.emit("receive_message", data);
-    })
+  // private message
+  socket.on("private_message", ({ message, toUser }) => {
+    const toSocketId = users[toUser];
 
-    socket.on("disconnect", ()=>{
-        console.log("User disconnected:", socket.id)
-    })
-})
+    if (toSocketId) {
+      socket.to(toSocketId).emit("receive_private_message", message);
+    } else {
+      console.log("User not found");
+    }
+  });
 
-server.listen(3000, ()=>{
-    console.log("server is running on port 3000")
-})
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
+
+    // remove user
+    for (let user in users) {
+      if (users[user] === socket.id) {
+        delete users[user];
+      }
+    }
+  });
+});
+
+server.listen(3000, () => {
+  console.log("Server running on port 3000");
+});
