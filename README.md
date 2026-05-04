@@ -1,5 +1,7 @@
 - set up the project
 
+
+# server side
 - create server 
 - write receive message webSocket.io logic
 
@@ -18,3 +20,16 @@ socket.emit()
 
 socket.on("disconnect")
 → runs when client disconnects (tab close / internet issue)
+
+# client side 
+<script src="...">
+→ loads socket.io client library in browser
+
+io("http://localhost:3000")
+→ connects browser to backend server
+→ starts real-time communication
+
+Frontend → socket.emit()
+Backend → socket.on()
+Backend → io.emit()
+Frontend → socket.on()

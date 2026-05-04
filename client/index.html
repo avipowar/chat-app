@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Private Chat App</title>
+    <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+
+<div class="chat-container">
+
+    <!-- Header -->
+    <div class="chat-header">
+        <h2>💬 Chat App</h2>
+    </div>
+
+    <!-- Register -->
+    <div class="register-section">
+        <input id="username" placeholder="Enter your name" />
+        <button onclick="register()">Register</button>
+    </div>
+
+    <!-- Chat messages -->
+    <div id="chat-box"></div>
+
+    <!-- Input area -->
+    <div class="chat-input-wrapper">
+        <div class="chat-input">
+            <input id="toUser" placeholder="Send to user..." />
+            <input id="message" placeholder="Type a message..." />
+        </div>
+
+        <!-- 👇 Send button OUTSIDE -->
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+
+<script>
+  const socket = io("http://localhost:3000");
+
+  function register() {
+    const username = document.getElementById("username").value;
+    socket.emit("register", username);
+  }
+
+  function sendMessage() {
+    const msg = document.getElementById("message").value;
+    const toUser = document.getElementById("toUser").value;
+
+    socket.emit("private_message", {
+      message: msg,
+      toUser: toUser,
+    });
+
+    addMessage("You: " + msg, "sent");
+    document.getElementById("message").value = "";
+  }
+
+  socket.on("receive_private_message", (data) => {
+    addMessage(data, "received");
+  });
+
+  function addMessage(text, type) {
+    const chatBox = document.getElementById("chat-box");
+    const msgDiv = document.createElement("div");
+
+    msgDiv.classList.add("message", type);
+    msgDiv.innerText = text;
+
+    chatBox.appendChild(msgDiv);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+</script>
+
+</body>
+</html>
